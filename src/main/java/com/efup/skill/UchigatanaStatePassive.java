@@ -1,0 +1,156 @@
+package com.efup.skill;
+
+import com.efup.EFUchigatanaPlus;
+import com.efup.EFUchigatanaSkills;
+import com.efup.EFUchigatanaState;
+import net.minecraft.world.entity.player.Player;
+import yesman.epicfight.skill.Skill;
+import yesman.epicfight.skill.SkillBuilder;
+import yesman.epicfight.skill.SkillContainer;
+import yesman.epicfight.skill.SkillDataKeys;
+import yesman.epicfight.skill.SkillDataManager;
+import yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch;
+import yesman.epicfight.world.entity.eventlistener.PlayerEventListener;
+
+import java.util.UUID;
+
+/**
+ * Weapon passive for the uchigatana. Owns the single three-position state and derives the
+ * Epic Fight style (and therefore living/attack animations) from it.
+ */
+public class UchigatanaStatePassive extends Skill {
+    private static final UUID EVENT_UUID = UUID.fromString("7f4d1c62-8e3b-4a51-9c1d-ef0c0a7d1a01");
+    /** 5 seconds without sprint/actions/using items before auto-sheathing. */
+    public static final int AUTO_SHEATHE_TICKS = 100;
+
+    public UchigatanaStatePassive(SkillBuilder<? extends Skill> builder) {
+        super(builder);
+    }
+
+    @Override
+    public void onInitiate(SkillContainer container) {
+        super.onInitiate(container);
+        SkillDataManager data = container.getDataManager();
+
+        // Base BattojutsuSkill reads SHEATH from the WEAPON_PASSIVE container. Register it on our skill too.
+        if (!data.hasData(SkillDataKeys.SHEATH.get())) {
+            data.registerData(SkillDataKeys.SHEATH.get());
+        }
+        if (!data.hasData(EFUchigatanaSkills.STATE.get())) {
+            data.registerData(EFUchigatanaSkills.STATE.get());
+        }
+        if (!data.hasData(EFUchigatanaSkills.IDLE_TICKS.get())) {
+            data.registerData(EFUchigatanaSkills.IDLE_TICKS.get());
+        }
+
+        EFUchigatanaState initial = EFUchigatanaState.byId(data.getDataValue(EFUchigatanaSkills.STATE.get()));
+        data.setData(SkillDataKeys.SHEATH.get(), initial.isSheathed());
+
+        if (container.getExecutor().isLogicalClient()) {
+            return;
+        }
+
+        PlayerEventListener listener = container.getExecutor().getEventListener();
+
+        // Any action animation (basic attack, weapon skill, etc.) means the blade is drawn.
+        // The animation itself was already selected from the previous style, so sheath draw attacks still play.
+        listener.addEventListener(PlayerEventListener.EventType.ACTION_EVENT_SERVER, EVENT_UUID, event -> {
+            if (!container.getExecutor().isLogicalClient()) {
+                setState(container, EFUchigatanaState.IN_HAND);
+            }
+        });
+
+        // Using an item / raising guard counts as drawing the blade.
+        listener.addEventListener(PlayerEventListener.EventType.SERVER_ITEM_USE_EVENT, EVENT_UUID, event -> {
+            if (!container.getExecutor().isLogicalClient()) {
+                setState(container, EFUchigatanaState.IN_HAND);
+            }
+        });
+    }
+
+    @Override
+    public void onRemoved(SkillContainer container) {
+        super.onRemoved(container);
+        PlayerEventListener listener = container.getExecutor().getEventListener();
+        listener.removeListener(PlayerEventListener.EventType.ACTION_EVENT_SERVER, EVENT_UUID);
+        listener.removeListener(PlayerEventListener.EventType.SERVER_ITEM_USE_EVENT, EVENT_UUID);
+    }
+
+    @Override
+    public void updateContainer(SkillContainer container) {
+        super.updateContainer(container);
+
+        if (container.getExecutor().isLogicalClient()) {
+            return;
+        }
+
+        SkillDataManager data = container.getDataManager();
+        if (!data.hasData(EFUchigatanaSkills.STATE.get())) {
+            return;
+        }
+
+        ServerPlayerPatch executor = container.getServerExecutor();
+        Player player = executor.getOriginal();
+
+        if (executor.getEntityState().inaction()) {
+            return;
+        }
+
+        EFUchigatanaState state = EFUchigatanaState.byId(data.getDataValue(EFUchigatanaSkills.STATE.get()));
+
+        switch (state) {
+            case ON_BACK -> {
+                if (!player.isSprinting()) {
+                    setState(container, EFUchigatanaState.SHEATHED);
+                }
+            }
+            case SHEATHED -> {
+                if (player.isSprinting()) {
+                    setState(container, EFUchigatanaState.ON_BACK);
+                }
+            }
+            case IN_HAND -> {
+                boolean active = player.isSprinting()
+                        || player.isUsingItem()
+                        || executor.isHoldingAny()
+                        || player.isPassenger();
+
+                int idleTicks = data.getDataValue(EFUchigatanaSkills.IDLE_TICKS.get());
+                idleTicks = active ? 0 : idleTicks + 1;
+                data.setData(EFUchigatanaSkills.IDLE_TICKS.get(), idleTicks);
+
+                if (idleTicks >= AUTO_SHEATHE_TICKS) {
+                    setState(container, EFUchigatanaState.SHEATHED);
+                }
+            }
+        }
+    }
+
+    /**
+     * Single entry point for state transitions. Server authoritative; updates the base SHEATH flag
+     * and asks Epic Fight to rebuild living animations for the new style.
+     */
+    public static void setState(SkillContainer container, EFUchigatanaState newState) {
+        if (container.getExecutor().isLogicalClient()) {
+            return;
+        }
+
+        SkillDataManager data = container.getDataManager();
+        int oldId = data.hasData(EFUchigatanaSkills.STATE.get())
+                ? data.getDataValue(EFUchigatanaSkills.STATE.get())
+                : 0;
+
+        if (oldId == newState.id()) {
+            data.setData(SkillDataKeys.SHEATH.get(), newState.isSheathed());
+            data.setData(EFUchigatanaSkills.IDLE_TICKS.get(), 0);
+            return;
+        }
+
+        data.setDataSync(EFUchigatanaSkills.STATE.get(), newState.id());
+        data.setData(SkillDataKeys.SHEATH.get(), newState.isSheathed());
+        data.setData(EFUchigatanaSkills.IDLE_TICKS.get(), 0);
+
+        container.getServerExecutor().modifyLivingMotionByCurrentItem(false);
+        EFUchigatanaPlus.LOGGER.debug("uchigatana position -> {}", newState);
+    }
+}

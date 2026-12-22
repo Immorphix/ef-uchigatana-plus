@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.efup.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "ef_uchigatana_plus.refmap.json",
+  "mixins": [
+    "WeaponTypeReloadListenerMixin"
+  ],
+  "client": [
+    "RenderEngineMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
