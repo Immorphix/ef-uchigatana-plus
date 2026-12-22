@@ -4,6 +4,7 @@ import com.efup.EFUchigatanaPlus;
 import com.efup.EFUchigatanaSkills;
 import com.efup.EFUchigatanaState;
 import net.minecraft.world.entity.player.Player;
+import yesman.epicfight.api.animation.types.AttackAnimation;
 import yesman.epicfight.skill.Skill;
 import yesman.epicfight.skill.SkillBuilder;
 import yesman.epicfight.skill.SkillContainer;
@@ -52,10 +53,12 @@ public class UchigatanaStatePassive extends Skill {
 
         PlayerEventListener listener = container.getExecutor().getEventListener();
 
-        // Any action animation (basic attack, weapon skill, etc.) means the blade is drawn.
+        // Any attack animation (basic attack, sheath draw, Battojutsu, etc.) means the blade is drawn.
+        // Non-attack MainFrameAnimations (e.g. Epic ParCool vault/climb actions) must NOT touch the weapon state.
         // The animation itself was already selected from the previous style, so sheath draw attacks still play.
         listener.addEventListener(PlayerEventListener.EventType.ACTION_EVENT_SERVER, EVENT_UUID, event -> {
-            if (!container.getExecutor().isLogicalClient()) {
+            if (!container.getExecutor().isLogicalClient()
+                    && event.getAnimation().get() instanceof AttackAnimation) {
                 setState(container, EFUchigatanaState.IN_HAND);
             }
         });

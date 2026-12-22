@@ -1,3 +1,8 @@
+# 1.0.1
+
+- Fixed weapon state being forced to `IN_HAND` by every `MainFrameAnimation` action. Now only real `AttackAnimation`s (basic attacks, sheath draw, Battojutsu) draw the blade.
+- Fixes parkour actions (Epic ParCool vault/climb/hang animations) resetting the player model animation mid-action and breaking armor rendering. Non-attack action animations no longer touch the uchigatana state or rebuild living motions.
+
 # 1.0.0
 
 Initial release.
