@@ -76,4 +76,4 @@ The state is synchronized from server to the owning player and to tracking playe
 
 ## License and source
 
-GPL-3.0-or-later. The matching source archive is attached to the release files.
+GPL-3.0-or-later. Source code: https://github.com/Immorphix/ef-uchigatana-plus — the matching source archive is also attached to the release files.

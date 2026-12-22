@@ -53,4 +53,4 @@ The production jar is `build/libs/ef_uchigatana_plus-1.0.0.jar`.
 ## License
 
 GNU General Public License v3.0 or later. See `LICENSE`.
-Source code is in this project; a source archive is published with the release.
+Source code: https://github.com/Immorphix/ef-uchigatana-plus — a source archive is also published with the release.
