@@ -1,3 +1,9 @@
+# 1.1.0
+
+- Visual polish: draw/unsheathe glint particles and subtle sword sound on changing position; soft puff on auto-sheathe.
+- Added a small HUD indicator next to the hotbar showing the current position: Sheathed / In hand / On back.
+- Localized state names (English / Russian).
+
 # 1.0.1
 
 - Fixed weapon state being forced to `IN_HAND` by every `MainFrameAnimation` action. Now only real `AttackAnimation`s (basic attacks, sheath draw, Battojutsu) draw the blade.

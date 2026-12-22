@@ -3,8 +3,13 @@ package com.efup.skill;
 import com.efup.EFUchigatanaPlus;
 import com.efup.EFUchigatanaSkills;
 import com.efup.EFUchigatanaState;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import yesman.epicfight.api.animation.types.AttackAnimation;
+import yesman.epicfight.gameasset.EpicFightSounds;
 import yesman.epicfight.skill.Skill;
 import yesman.epicfight.skill.SkillBuilder;
 import yesman.epicfight.skill.SkillContainer;
@@ -154,6 +159,46 @@ public class UchigatanaStatePassive extends Skill {
         data.setData(EFUchigatanaSkills.IDLE_TICKS.get(), 0);
 
         container.getServerExecutor().modifyLivingMotionByCurrentItem(false);
+        playTransitionEffects(container.getServerExecutor().getOriginal(),
+                EFUchigatanaState.byId(oldId), newState);
         EFUchigatanaPlus.LOGGER.debug("uchigatana position -> {}", newState);
+    }
+
+    /**
+     * Lightweight client-visible feedback for state changes (vanilla particles + stock Epic Fight sound families).
+     * Purely cosmetic; no extra assets or dependencies.
+     */
+    private static void playTransitionEffects(Player player, EFUchigatanaState oldState, EFUchigatanaState newState) {
+        if (!(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+
+        double x = player.getX();
+        double y = player.getY();
+        double z = player.getZ();
+        Vec3 look = player.getLookAngle();
+        double fx = x + look.x * 0.45D;
+        double fy = y + 1.15D;
+        double fz = z + look.z * 0.45D;
+
+        switch (newState) {
+            case IN_HAND -> {
+                // Draw / unsheathe: silver glint and a short arc at hand height.
+                level.sendParticles(ParticleTypes.ENCHANT, fx, fy, fz, 9, 0.22D, 0.28D, 0.22D, 0.02D);
+                level.sendParticles(ParticleTypes.CRIT, fx, fy, fz, 4, 0.12D, 0.16D, 0.12D, 0.03D);
+                level.playSound(null, x, y, z, EpicFightSounds.SWORD_IN.get(), SoundSource.PLAYERS, 0.35F, 1.25F);
+            }
+            case SHEATHED -> {
+                // Auto-sheathe: a small puff at the hip and a softer click. ON_BACK -> SHEATHED is silent.
+                if (oldState == EFUchigatanaState.IN_HAND) {
+                    level.sendParticles(ParticleTypes.CLOUD, x, y + 0.85D, z, 5, 0.16D, 0.18D, 0.16D, 0.01D);
+                    level.playSound(null, x, y, z, EpicFightSounds.SWORD_IN.get(), SoundSource.PLAYERS, 0.35F, 0.85F);
+                }
+            }
+            case ON_BACK -> {
+                // Moving the scabbard onto the back while sprinting: tiny air puff only.
+                level.sendParticles(ParticleTypes.CLOUD, x, y + 1.1D, z, 3, 0.12D, 0.22D, 0.12D, 0.01D);
+            }
+        }
     }
 }

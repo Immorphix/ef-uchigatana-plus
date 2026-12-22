@@ -31,6 +31,8 @@ Only one of these is active at any moment, and only that position is rendered.
 - **Sprint while In hand** → the sword stays in hand and plays the in-hand run animation; it does not auto-sheathe while sprinting.
 - **Re-equipping the uchigatana or rejoining** → starts in **Sheathed**.
 - No keybinds, commands or GUI needed — everything is automatic.
+- A small HUD indicator next to the hotbar shows the current position (Sheathed / In hand / On back) while holding the uchigatana.
+- Changing position adds subtle vanilla particle/sound feedback: a glint and soft blade sound when drawn, a small puff when auto-sheathed, and a slight air puff when moving to the back.
 
 The state is synchronized from server to the owning player and to tracking players, so other players also see the correct position.
 
