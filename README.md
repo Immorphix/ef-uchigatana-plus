@@ -39,6 +39,13 @@ Install on **both** client and server.
   A Mixin forces this addon's `epicfight:uchigatana` preset after all
   `WeaponCapabilityPresetRegistryEvent` listeners so Epic Fight Extra cannot
   overwrite it.
+- For ParCool use **Epic ParCool** (`epic_x_parcool`). Do **not** install both
+  Epic ParCool and `epiccompat_parcool` (Epic Compat: ParCool): the latter
+  disables Epic Fight's player/armor renderer during parkour actions, making
+  armor disappear while vaulting or hanging on a block. Also disable ParCool's
+  vanilla Vault animators (`enable_KongVaultAnimator = false`,
+  `enable_SpeedVaultAnimator = false` in `parcool-client.toml`) so Epic
+  ParCool's EF vault animation is used.
 - Does not modify or include Epic Fight textures or models; it uses Epic Fight's
   own models and item skin at runtime.
 
