@@ -1,8 +1,5 @@
 {
   "skill.ef_uchigatana_plus.uchigatana_state": "Uchigatana Position",
   "skill.ef_uchigatana_plus.uchigatana_state.tooltip": "Strict three-position state: in scabbard, in hand, or on back. Animations follow the current position.",
-  "epicfight.style.on_back": "On Back",
-  "state.ef_uchigatana_plus.sheathed": "Sheathed",
-  "state.ef_uchigatana_plus.in_hand": "In hand",
-  "state.ef_uchigatana_plus.on_back": "On back"
+  "epicfight.style.on_back": "On Back"
 }

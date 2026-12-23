@@ -1,8 +1,5 @@
 {
   "skill.ef_uchigatana_plus.uchigatana_state": "Позиция утигатаны",
   "skill.ef_uchigatana_plus.uchigatana_state.tooltip": "Строгое положение: в ножнах, в руке или за спиной. Анимации зависят от текущего положения.",
-  "epicfight.style.on_back": "За спиной",
-  "state.ef_uchigatana_plus.sheathed": "В ножнах",
-  "state.ef_uchigatana_plus.in_hand": "В руке",
-  "state.ef_uchigatana_plus.on_back": "За спиной"
+  "epicfight.style.on_back": "За спиной"
 }

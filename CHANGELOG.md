@@ -1,3 +1,7 @@
+# 1.1.1
+
+- Removed the HUD position indicator: the current sword position is already obvious from the visible model and animations, so no extra UI is needed.
+
 # 1.1.0
 
 - Visual polish: draw/unsheathe glint particles and subtle sword sound on changing position; soft puff on auto-sheathe.

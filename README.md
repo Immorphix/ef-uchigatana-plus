@@ -22,7 +22,6 @@ rendering and the animation set.
 - Sheathed attacks use Epic Fight's sheath draw attacks and Battojutsu skill offset;
   damage/costs are the stock Epic Fight values.
 - Re-equipping the uchigatana or re-joining puts it back in the scabbard state.
-- A small HUD indicator next to the hotbar shows the current position while holding the uchigatana.
 - Subtle vanilla particles/sound feedback on transitions: glint on draw, puff on auto-sheathe.
 
 ## Requirements
